@@ -11,7 +11,8 @@ const envSchema = z.object({
     .string()
     .min(32, 'JWT_SECRET is required and must be at least 32 characters long.'),
   JWT_EXPIRES_IN: z.string().default('7d'),
-  CORS_ORIGINS: z.string().default('http://localhost:3000,http://localhost:5173'),
+  CORS_ORIGINS: z.string().optional(),
+  RENDER_EXTERNAL_URL: z.string().optional(),
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(15 * 60 * 1000),
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(300),
   AUTH_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(20),
@@ -39,8 +40,16 @@ export function getEnv(): AppEnv {
     throw new Error(`Invalid environment configuration:\n${issues}`);
   }
 
-  const corsOrigins = parsed.data.CORS_ORIGINS.split(',')
-    .map((origin) => origin.trim())
+  const rawOrigins =
+    parsed.data.CORS_ORIGINS && parsed.data.CORS_ORIGINS.trim().length > 0
+      ? parsed.data.CORS_ORIGINS
+      : parsed.data.RENDER_EXTERNAL_URL && parsed.data.RENDER_EXTERNAL_URL.trim().length > 0
+      ? parsed.data.RENDER_EXTERNAL_URL
+      : 'http://localhost:3000,http://localhost:5173';
+
+  const corsOrigins = rawOrigins
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
     .filter(Boolean);
 
   if (parsed.data.NODE_ENV === 'production' && corsOrigins.includes('*')) {

@@ -1,7 +1,7 @@
 import express, { Express } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { getEnv } from './env.ts';
 import { apiRouter } from './routes.ts';
 import { AppError, errorHandler } from './errors.ts';
@@ -9,6 +9,11 @@ import { AppError, errorHandler } from './errors.ts';
 export function createApp(): Express {
   const env = getEnv();
   const app = express();
+
+  // Trust Render / reverse-proxy X-Forwarded-For header in production for rate limiting
+  if (env.NODE_ENV === 'production') {
+    app.set('trust proxy', 1);
+  }
 
   // Disable X-Powered-By and apply security headers
   app.disable('x-powered-by');
