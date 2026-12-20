@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import http from 'node:http';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
