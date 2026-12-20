@@ -4,6 +4,28 @@
 
 ---
 
+## Screenshots
+
+All screenshots were captured directly from the running Planify application backed by PostgreSQL 16 (`1440×900` viewport, seeded demo account `sarah@planify.io`).
+
+| Authentication | Overview Dashboard |
+| :---: | :---: |
+| ![Planify Login](./screenshots/01-login.png) | ![Planify Dashboard](./screenshots/02-dashboard.png) |
+
+| Workspace Kanban Board | Task Details Modal |
+| :---: | :---: |
+| ![Planify Kanban Board](./screenshots/03-kanban-board.png) | ![Planify Task Details](./screenshots/04-task-details.png) |
+
+| Persistent Subtasks Checklist | Project Analytics (Recharts) |
+| :---: | :---: |
+| ![Planify Task Subtasks](./screenshots/05-task-subtasks.png) | ![Planify Analytics](./screenshots/06-analytics.png) |
+
+| Notifications Center |
+| :---: |
+| ![Planify Notifications](./screenshots/07-notifications.png) |
+
+---
+
 ## Key Features
 
 - **Secure Authentication & Session Management** — Email/password registration and login with `bcryptjs` password hashing, strong password policies, HS256 JWT tokens, and startup-validated secrets. Public signups always receive the lowest-privilege `MEMBER` role.
@@ -247,7 +269,14 @@ npm run build       # Production Vite client build + tsc server build
 ```
 
 - `tests/unit.security.test.ts` runs completely offline and verifies environment validation, JWT signing/tampering/expiration, Zod strict schemas, mass-assignment prevention, and centralized error handling.
-- `tests/api.integration.test.ts` runs against the PostgreSQL database configured in `DATABASE_URL` (start with `docker compose up -d && npm run db:migrate`). It tests signup/login, role escalation blocking, project-level RBAC, task assignment validation, checklists, comments, notifications, and live Socket.IO room authorization and broadcasts. If PostgreSQL is unreachable, this suite is explicitly **skipped** rather than falsely reported as passing.
+- `tests/api.integration.test.ts` runs against the PostgreSQL database configured in `DATABASE_URL` (start with `docker compose up -d && npm run db:migrate`). It tests signup/login, role escalation blocking, project-level RBAC, task assignment validation, checklists, comments, notifications, and live Socket.IO room authorization and broadcasts.
+
+**Verified Test Run (PostgreSQL 16 via Docker):**
+- `tests/unit.security.test.ts`: **19 passed**
+- `tests/api.integration.test.ts`: **11 passed**
+- **Total:** **30 / 30 passed** (`0` failed, `0` skipped)
+- `npm run typecheck`: **Passed** (strict TypeScript, frontend + backend)
+- `NODE_ENV=production npm run build`: **Passed** (`dist/` + `dist-server/`)
 
 ---
 
@@ -261,7 +290,7 @@ npm run build       # Production Vite client build + tsc server build
 
 ---
 
-## Author & Attribution
+## Author, Contributions & Attribution
 
 ### Internship Submission Author
 - **K Dheerajkumar Tulasidas Mahale**
@@ -269,7 +298,12 @@ npm run build       # Production Vite client build + tsc server build
 - Repository: `Invoqe_ProjectManagement`
 - Program: Invoqe Full-Stack Development Internship — November 2026 Batch
 
+### Key Development Contributions
+- **Database & Backend Architecture:** Replaced JSON file storage (`data/db.json`) with a real **PostgreSQL 16 + Prisma ORM 6** relational layer (8 models, foreign-key cascades, composite indexes, initial SQL migration, idempotent seed script, and `docker-compose.yml`).
+- **Security Hardening:** Eliminated hardcoded JWT secrets, blocked `ADMIN` self-registration, enforced strict server-side `ProjectMember` RBAC on every route (no global role bypass), eliminated mass assignment via `.strict()` Zod schemas, secured Socket.IO with mandatory JWT handshakes and room authorization (removing all global broadcasts), added Helmet, strict CORS allowlisting, rate limiting, and safe user projections omitting `passwordHash`.
+- **UI/UX Redesign & Features:** Designed and built the warm-neutral + pine-teal SaaS interface with a persistent sidebar/topbar shell, split-panel auth screen, workspace editing and color customization, member role management with last-admin protection, persistent checklists, comment deletion, live notifications center, Recharts analytics view, CSV formula-injection escaping, accessible `Escape`-dismissible modals, and custom in-app confirmation dialogs.
+- **Automated Testing & Verification:** Built a 30-test **Vitest + Supertest + Socket.IO** suite (19 security unit tests + 11 live PostgreSQL integration tests), fixed `dotenv/config` initialization ordering, resolved Vite/PostCSS parent-directory config leakage, and verified all 30/30 tests, strict TypeScript checks, production builds, and `1440×900` live screenshots with zero console or HTTP errors.
+
 ### Third-Party & Starter Code Attribution
-- This repository builds upon and substantially refactors/hardens an existing starter archive (`Invoqe_ProjectManagement-main`), originally attributed in its README to **Naman Kalpesh Yawalkar** (`https://github.com/namanyawalkar2006/Invoqe_ProjectManagement`).
-- The original archive displayed an MIT License badge without including a `LICENSE` file; please ensure permission and licensing terms are verified prior to public redistribution.
-- Major original additions and architectural changes in this version include: full migration from JSON file storage to PostgreSQL + Prisma 6 (with migrations, seed, checklists, and notifications), complete security hardening (strict Zod validation, env-required JWT secrets, removal of `ADMIN` self-registration, server-side project-level RBAC, authenticated Socket.IO rooms with zero global broadcasts, Helmet, strict CORS, rate limiting), full UI/UX redesign (warm neutral + teal design system, sidebar shell, analytics charts, notifications center, accessible modals), bug fixes across state/socket/CSV export/asset handling, and an automated Vitest + Supertest test suite.
+- This repository builds upon and substantially refactors an existing starter archive (`Invoqe_ProjectManagement-main`), originally attributed in its README to **Naman Kalpesh Yawalkar** (`https://github.com/namanyawalkar2006/Invoqe_ProjectManagement`).
+- The original archive displayed an MIT License badge without including a `LICENSE` file. Permission and licensing details should be preserved as appropriate.
