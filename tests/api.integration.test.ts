@@ -73,6 +73,16 @@ describe.skipIf(!dbAvailable)('Planify API, RBAC, Persistence & Socket.IO Integr
     await prisma.$disconnect();
   });
 
+  it('returns healthy status and DB connectivity from GET /api/health without leaking secrets', async () => {
+    const res = await request(baseUrl).get('/api/health');
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('ok');
+    expect(res.body.database).toBe('connected');
+    expect(typeof res.body.timestamp).toBe('string');
+    const serialized = JSON.stringify(res.body);
+    expect(serialized).not.toMatch(/postgresql:\/\/|password|secret/i);
+  });
+
   it('rejects self-registration with ADMIN role', async () => {
     const res = await request(baseUrl).post('/api/auth/signup').send({
       name: 'Attacker',
